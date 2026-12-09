@@ -4,17 +4,27 @@ on:
   push:
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   syntax:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
+    strategy:
+      matrix:
+        node: [20, 24]
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
-          node-version: 20
-      - run: npm ci
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - run: npm ci --ignore-scripts
       - name: Syntax check
         run: |
           for f in src/*.js test/*.js; do node --check "$f"; done
-      - name: Modules load
-        run: node -e "Promise.all([import('./src/profiles.js'), import('./src/slicer.js')]).then(() => console.log('ok'))"
+      - name: MCP discovery over stdio (no slicer required)
+        run: node --test test/discovery.test.js

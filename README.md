@@ -3,8 +3,8 @@
 An MCP server that runs **Bambu Studio / OrcaSlicer's own slicing engine headlessly** and answers
 "what does this setting actually cost me?" with sliced numbers instead of guesses.
 
-It wraps the slicer CLI, so the gcode it produces is byte-for-byte what the GUI would produce for
-the same profile — no reimplementation, no approximations.
+It uses the installed slicer CLI rather than reimplementing the engine. Preset resolution,
+project settings, and the first-layer correction below can still differ from a GUI export.
 
 ```
 generate → slice → measure → compare → keep the best
@@ -49,7 +49,7 @@ the CLI, and it always drives the two-step form (build project → slice project
 
 ## Requirements
 
-- Node.js 18+
+- Node.js 20 or newer (required by the locked dependency tree)
 - Bambu Studio or OrcaSlicer installed locally (the profile tree must be present)
 
 ## Install
@@ -171,7 +171,8 @@ exists to replace with a measurement.
 ## Development
 
 ```bash
-npm test                                  # read-only smoke test over stdio
+node --test test/discovery.test.js        # stdio handshake and advertised tools; no slicer needed
+npm test                                  # read-only tools; needs a local slicer and its profiles
 node test/e2e.js ./model.stl support_threshold_angle 25,30   # really slices
 ```
 
